@@ -48,7 +48,8 @@ def main() -> None:
   p.add_argument("--clips", nargs="*", help="clip names (default: all 40)")
   p.add_argument("--device", default="cuda:0" if torch.cuda.is_available() else "cpu")
   a = p.parse_args()
-  os.environ.setdefault("WANDB_MODE", "disabled")
+  # csv_to_npz links a wandb artifact, which offline mode refuses.
+  os.environ["WANDB_MODE"] = "disabled"
 
   from mjlab.scripts import csv_to_npz, pack_motions
 

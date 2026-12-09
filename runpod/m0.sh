@@ -49,8 +49,9 @@ train() {  # name seconds train.py-args...
   echo "$rc" > "$dir/exit_code"
   uv run --project "$SM" python "$SM/runpod/curve.py" "$dir" > "$dir/curve.txt" 2>&1 || true
   [ -n "$syncer" ] && kill "$syncer" 2>/dev/null
-  have_r2 && "$SYNC" push "$dir" "supermimic/runs/$name"
+  if have_r2; then "$SYNC" push "$dir" "supermimic/runs/$name"; fi
   echo "[m0] $name exit $rc (124 = stopped at the time limit)"; tail -3 "$dir/curve.txt"
+  [ "$rc" -eq 0 ] || [ "$rc" -eq 124 ]
 }
 
 stamp=$(date -u +%Y%m%d-%H%M)
@@ -59,7 +60,9 @@ case "${1:?test|prep|smoke|full|all}" in
   prep)
     (cd "$SM" && uv run python runpod/prep_lafan.py --out "$DATA/lafan1") || exit 1
     (cd "$SM" && uv run python runpod/prep_lafan.py --out "$DATA/lafan1_run1_subject5" --clips run1_subject5) || exit 1
-    have_r2 && "$SYNC" push "$DATA/lafan1" supermimic/data/lafan1 && "$SYNC" push "$DATA/lafan1_run1_subject5" supermimic/data/lafan1_run1_subject5
+    if have_r2; then
+      "$SYNC" push "$DATA/lafan1" supermimic/data/lafan1 && "$SYNC" push "$DATA/lafan1_run1_subject5" supermimic/data/lafan1_run1_subject5
+    fi
     ;;
   smoke)
     # Stock train.py: upstream's defaults and upstream's default clip, read from disk
